@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Generator wniosku urlopowego</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    max-width: 750px;
+    margin: 30px auto;
+}
+label {
+    display: block;
+    margin-top: 15px;
+}
+input, textarea, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+}
+button {
+    margin-top: 20px;
+    padding: 10px 15px;
+    font-size: 16px;
+    cursor: pointer;
+}
+#result {
+    white-space: pre-wrap;
+    background: #f2f2f2;
+    padding: 15px;
+    margin-top: 25px;
+    border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Generator wniosku urlopowego</h2>
+
+<form>
+
+<label>Imię i nazwisko:
+    <input type="text" id="name" required>
+</label>
+
+<label>Stanowisko / dział:
+    <input type="text" id="position">
+</label>
+
+<label>Rodzaj umowy:
+    <select id="contract" onchange="handleContractChange()">
+        <option value="">-- wybierz --</option>
+        <option value="Umowa o pracę">Umowa o pracę</option>
+        <option value="Umowa zlecenie">Umowa zlecenie</option>
+        <option value="JDG">JDG (B2B)</option>
+    </select>
+</label>
+
+<label id="leaveTypeLabel" style="display:none;">Rodzaj urlopu:
+    <select id="leaveType"></select>
+</label>
+
+<label>Data rozpoczęcia:
+    <input type="date" id="startDate" required>
+</label>
+
+<label>Data zakończenia:
+    <input type="date" id="endDate" required>
+</label>
+
+<label>Uwagi / powód:
+    <textarea id="reason" rows="4"></textarea>
+</label>
+
+<button type="button" onclick="generate()">Generuj wniosek</button>
+
+</form>
+
+<div id="result"></div>
+
+<script>
+function handleContractChange() {
+    const contract = document.getElementById("contract").value;
+    const leaveLabel = document.getElementById("leaveTypeLabel");
+    const leaveSelect = document.getElementById("leaveType");
+
+    leaveSelect.innerHTML = "";
+
+    if (contract === "Umowa o pracę") {
+        leaveLabel.style.display = "block";
+        [
+            "Urlop wypoczynkowy",
+            "Urlop na żądanie",
+            "Urlop okolicznościowy",
+            "Urlop bezpłatny",
+            "Urlop macierzyński",
+            "Urlop ojcowski",
+            "Urlop rodzicielski",
+            "Urlop wychowawczy",
+            "Opieka nad dzieckiem",
+            "Urlop opiekuńczy"
+        ].forEach(type => leaveSelect.add(new Option(type, type)));
+
+    } else if (contract === "Umowa zlecenie") {
+        leaveLabel.style.display = "block";
+        [
+            "Urlop wypoczynkowy",
+            "Urlop bezpłatny"
+        ].forEach(type => leaveSelect.add(new Option(type, type)));
+
+    } else if (contract === "JDG") {
+        leaveLabel.style.display = "none";
+    } else {
+        leaveLabel.style.display = "none";
+    }
+}
+
+function generate() {
+    const name = document.getElementById("name").value.trim();
+    const position = document.getElementById("position").value.trim();
+    const contract = document.getElementById("contract").value;
+    const start = document.getElementById("startDate").value;
+    const end = document.getElementById("endDate").value;
+    const reason = document.getElementById("reason").value.trim();
+
+    if (!name || !contract || !start || !end) {
+        alert("Uzupełnij wszystkie wymagane pola!");
+        return;
+    }
+
+    let leaveType = "Urlop wypoczynkowy";
+    if (contract !== "JDG") {
+        leaveType = document.getElementById("leaveType").value;
+    }
+
+    const text =
+`Wniosek o urlop
+
+Data: ${new Date().toLocaleDateString("pl-PL")}
+
+Imię i nazwisko: ${name}
+Stanowisko / dział: ${position}
+Rodzaj umowy: ${contract}
+
+Rodzaj urlopu:
+${leaveType}
+
+Termin:
+od ${start} do ${end}
+
+Uwagi:
+${reason}
+
+Podpis:
+${name}`;
+
+    document.getElementById("result").textContent = text;
+}
+</script>
+
+</body>
+</html>
